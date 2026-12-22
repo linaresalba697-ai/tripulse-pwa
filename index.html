@@ -982,17 +982,36 @@
         const metricName = metric === "count" ? "sesiones" : (metric === "hours" ? "horas" : "kilómetros");
         document.getElementById("monthlyChartCaption").textContent = `Desglose mes a mes de ${metricName} (${discName}) en ${state.activeSeason}.`;
 
-        const breakdownEl = document.getElementById("discBreakdown");
-        breakdownEl.innerHTML = Object.entries(DISC_META).map(([key, meta]) => {
-          const items = seasonList.filter((w) => migrateDisc(w.disc) === key);
+                const breakdownEl = document.getElementById("discBreakdown");
+        const sumGroup = (keys) => {
+          const items = seasonList.filter((w) => keys.includes(migrateDisc(w.disc)));
           const mins = items.reduce((a, b) => a + (b.duration || 0), 0);
           const kms = items.reduce((a, b) => a + (b.distance || 0), 0);
-          return `<div class="session-meta" style="padding:7px 0;border-bottom:1px solid var(--border);justify-content:space-between;">
-            <span class="badge ${meta.badge}">${meta.icon} ${meta.label}</span>
-            <span><strong>${items.length}</strong> sesiones · ⏱️ ${formatHours(mins)}${kms > 0 ? ` · 📏 ${kms.toFixed(1)} km` : ""}</span>
-          </div>`;
-        }).join("");
-      }
+          return { count: items.length, mins, kms };
+        };
+
+        const renderRow = (badgeHtml, stats, extraStyle = "") => `
+          <div class="session-meta" style="padding:7px 0;border-bottom:1px solid var(--border);justify-content:space-between;${extraStyle}">
+            ${badgeHtml}
+            <span><strong>${stats.count}</strong> sesiones · ⏱️ ${formatHours(stats.mins)}${stats.kms > 0 ? ` · 📏 ${stats.kms.toFixed(1)} km` : ""}</span>
+          </div>
+        `;
+
+        const detailRows = Object.entries(DISC_META)
+          .map(([key, meta]) => renderRow(`<span class="badge ${meta.badge}">${meta.icon} ${meta.label}</span>`, sumGroup([key])))
+          .join("");
+
+        const bikeTotal = sumGroup(["bike_road", "bike_indoor"]);
+        const runTotal = sumGroup(["run_road", "run_treadmill"]);
+
+        const summaryRows = `
+          <div style="margin-top:8px;padding-top:4px;">
+            ${renderRow(`<span class="badge star">🚴 Bici total</span>`, bikeTotal, "font-weight:700;")}
+            ${renderRow(`<span class="badge star">🏃 Carrera total</span>`, runTotal, "font-weight:700;border-bottom:none;")}
+          </div>
+        `;
+
+        breakdownEl.innerHTML = detailRows + summaryRows;
 
       const recovModal = document.getElementById("recovModal");
       const closeRecovModal = () => recovModal.classList.remove("open");
