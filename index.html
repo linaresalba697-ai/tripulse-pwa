@@ -982,7 +982,7 @@
         const metricName = metric === "count" ? "sesiones" : (metric === "hours" ? "horas" : "kilómetros");
         document.getElementById("monthlyChartCaption").textContent = `Desglose mes a mes de ${metricName} (${discName}) en ${state.activeSeason}.`;
 
-                const breakdownEl = document.getElementById("discBreakdown");
+        const breakdownEl = document.getElementById("discBreakdown");
         const sumGroup = (keys) => {
           const items = seasonList.filter((w) => keys.includes(migrateDisc(w.disc)));
           const mins = items.reduce((a, b) => a + (b.duration || 0), 0);
@@ -1012,6 +1012,7 @@
         `;
 
         breakdownEl.innerHTML = detailRows + summaryRows;
+      }
 
       const recovModal = document.getElementById("recovModal");
       const closeRecovModal = () => recovModal.classList.remove("open");
